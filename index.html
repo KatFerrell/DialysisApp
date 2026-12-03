@@ -385,6 +385,7 @@
         section: [
           section("Allergies and intolerances", "48765-2", allergies),
           section("Medications", "10160-0", medications),
+          section("Last Dialysis Treatment", null, dialysisEntries(results)),
           section("Results", "30954-2", results)
         ]
       };
@@ -403,8 +404,25 @@
       return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
     }
 
+    // Reuse the same dialysis Observation resources in a dedicated IPS section.
+    // The Results section remains intact; these references make dialysis data
+    // easy for SMART Health Link viewers to find as a grouped clinical section.
+    function dialysisEntries(results) {
+      return results.filter(function (item) {
+        var label = observationLabel(item.resource);
+        var postWeight = hasLoinc(item.resource, "8344-4")
+          || /post[ -]?(dialysis[ -]?)?(body )?weight|weight[ -]?post/.test(label);
+        var preBp = hasLoinc(item.resource, "85354-9") && /pre[ -]dialysis/.test(label);
+        var postBp = hasLoinc(item.resource, "85354-9") && /post[ -]dialysis/.test(label);
+        var treatmentDate = hasLoinc(item.resource, "72049-0")
+          || /dialysis.{0,30}(treatment|session|date)|((treatment|session)[ -]?date).{0,30}dialysis/.test(label);
+        return postWeight || preBp || postBp || treatmentDate;
+      });
+    }
+
     function section(title, code, entries) {
-      var section = { title: title, code: loinc(code, title) };
+      var section = { title: title };
+      if (code) section.code = loinc(code, title);
       if (entries.length) {
         section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
       } else {
