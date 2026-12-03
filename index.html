@@ -214,9 +214,14 @@
     }
 
     function observationDate(resource) {
-      var value = resource.effectiveDateTime || resource.issued
+      var value = resource.valueDateTime || resource.effectiveDateTime || resource.issued
         || (resource.effectivePeriod && (resource.effectivePeriod.end || resource.effectivePeriod.start));
       if (!value) return "";
+      // Preserve date-only FHIR values without timezone conversion.
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+        var dateOnly = new Date(value + "T00:00:00");
+        return isNaN(dateOnly.getTime()) ? value : dateOnly.toLocaleDateString();
+      }
       var date = new Date(value);
       return isNaN(date.getTime()) ? String(value) : date.toLocaleDateString();
     }
@@ -239,36 +244,45 @@
       return "";
     }
 
+    function hasLoinc(resource, code) {
+      return !!(resource.code && (resource.code.coding || []).some(function (coding) {
+        return coding.system === "http://loinc.org" && coding.code === code;
+      }));
+    }
+
     function renderDialysis(observations) {
       var candidates = observations.map(function (resource) {
         return { resource: resource, label: observationLabel(resource), value: observationValue(resource) };
       });
       function latest(items) {
         return items.sort(function (a, b) {
-          return new Date(observationDate(b.resource) || 0) - new Date(observationDate(a.resource) || 0);
+          var aDate = a.resource.valueDateTime || a.resource.effectiveDateTime || a.resource.issued || "";
+          var bDate = b.resource.valueDateTime || b.resource.effectiveDateTime || b.resource.issued || "";
+          return new Date(bDate || 0) - new Date(aDate || 0);
         })[0] || null;
       }
       function show(id, item, includeDate) {
         var node = document.getElementById(id);
         if (!item) { node.textContent = "Not recorded"; return; }
-        var value = item.value || "";
-        if (includeDate) value = observationDate(item.resource) || value;
-        if (!value && !includeDate) { node.textContent = "Not recorded"; return; }
+        var value = includeDate ? observationDate(item.resource) : item.value;
         node.textContent = value || "Not recorded";
       }
 
+      // LOINC 8344-4 identifies post-dialysis body weight in the supplied sample.
       var postWeight = latest(candidates.filter(function (item) {
-        return /post[ -]?(dialysis[ -]?)?weight|weight[ -]?post/.test(item.label) && item.value;
+        return hasLoinc(item.resource, "8344-4") || /post[ -]?(dialysis[ -]?)?(body )?weight|weight[ -]?post/.test(item.label);
       }));
+      // The panel code is LOINC 85354-9; the pre/post distinction is in code.text.
       var preBp = latest(candidates.filter(function (item) {
-        return /pre[ -]?(dialysis[ -]?)?(blood pressure|bp)|((blood pressure|bp)[ -]?pre)/.test(item.label) && item.value;
+        return hasLoinc(item.resource, "85354-9") && /pre[ -]dialysis/.test(item.label) && item.value;
       }));
       var postBp = latest(candidates.filter(function (item) {
-        return /post[ -]?(dialysis[ -]?)?(blood pressure|bp)|((blood pressure|bp)[ -]?post)/.test(item.label) && item.value;
+        return hasLoinc(item.resource, "85354-9") && /post[ -]dialysis/.test(item.label) && item.value;
       }));
+      // LOINC 72049-0 carries the session date in valueDateTime.
       var treatmentDate = latest(candidates.filter(function (item) {
-        return /dialysis.{0,30}(treatment|session|date)|((treatment|session)[ -]?date).{0,30}dialysis/.test(item.label)
-          || (/dialysis/.test(item.label) && !!observationDate(item.resource));
+        return hasLoinc(item.resource, "72049-0")
+          || /dialysis.{0,30}(treatment|session|date)|((treatment|session)[ -]?date).{0,30}dialysis/.test(item.label);
       }));
 
       show("dialysis-date", treatmentDate, true);
