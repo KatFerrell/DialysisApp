@@ -21,6 +21,9 @@
     .eyebrow { color: var(--muted); font-size: .76rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 .35rem; }
     .demographics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .9rem 1.25rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--line); }
     .demographic-value { font-weight: 600; overflow-wrap: anywhere; }
+    .dialysis-results { margin-top: .25rem; padding-top: .25rem; border-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dialysis-results > div { padding: .85rem; background: var(--wash); border-radius: 10px; min-height: 5rem; }
+    @media (max-width: 420px) { .dialysis-results { grid-template-columns: 1fr; } }
     .section-list { list-style: none; margin: 0; padding: 0; }
     .section-list li { padding: .65rem 0; border-bottom: 1px solid #edf1f4; }
     .section-list li:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -53,6 +56,28 @@
         <p class="eyebrow" id="patient-heading">Patient</p>
         <p id="patient-name" class="patient-name"></p>
         <div id="demographics" class="demographics"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="dialysis-heading">
+        <h2 id="dialysis-heading">Last Dialysis Treatment</h2>
+        <div class="demographics dialysis-results">
+          <div>
+            <p class="eyebrow">Last date of dialysis</p>
+            <div class="demographic-value">Not recorded</div>
+          </div>
+          <div>
+            <p class="eyebrow">Post weight</p>
+            <div class="demographic-value">Not recorded</div>
+          </div>
+          <div>
+            <p class="eyebrow">Pre Blood Pressure</p>
+            <div class="demographic-value">Not recorded</div>
+          </div>
+          <div>
+            <p class="eyebrow">Post Blood Pressure</p>
+            <div class="demographic-value">Not recorded</div>
+          </div>
+        </div>
       </section>
 
       <section class="panel">
