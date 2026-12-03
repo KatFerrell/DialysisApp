@@ -7,15 +7,33 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+    :root { color-scheme: light; --ink: #172b3a; --muted: #617282; --line: #dce6ec; --surface: #ffffff; --wash: #f3f7f9; --accent: #176b68; }
+    * { box-sizing: border-box; }
+    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--ink); background: var(--wash); margin: 0; line-height: 1.5; }
+    main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.35rem); letter-spacing: -.035em; margin: 0 0 1.25rem; }
+    h2 { font-size: 1.05rem; margin: 0 0 .85rem; letter-spacing: -.01em; }
+    section { margin-top: 1.25rem; }
+    .intro { color: var(--muted); max-width: 38rem; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem 1.4rem; box-shadow: 0 4px 16px rgba(23,43,58,.04); }
+    .patient-card { border-top: 4px solid var(--accent); }
+    .patient-name { font-size: 1.65rem; font-weight: 700; letter-spacing: -.025em; margin: 0; }
+    .eyebrow { color: var(--muted); font-size: .76rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 .35rem; }
+    .demographics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .9rem 1.25rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .demographic-value { font-weight: 600; overflow-wrap: anywhere; }
+    .section-list { list-style: none; margin: 0; padding: 0; }
+    .section-list li { padding: .65rem 0; border-bottom: 1px solid #edf1f4; }
+    .section-list li:last-child { border-bottom: 0; padding-bottom: 0; }
     button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
+    button { background: var(--accent); color: white; border: 0; border-radius: 9px; padding: .7rem 1rem; font-weight: 650; cursor: pointer; }
+    button:hover { filter: brightness(.93); }
+    textarea { width: 100%; min-height: 5rem; margin-top: .5rem; padding: .75rem; border: 1px solid var(--line); border-radius: 9px; }
     .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+    .muted { color: var(--muted); }
+    #qr { display: none; margin-top: .75rem; background: white; width: fit-content; padding: .75rem; border: 1px solid var(--line); border-radius: 12px; }
+    #signed-out { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; }
+    a { color: var(--accent); }
+    @media (max-width: 520px) { main { padding: 1.5rem 1rem 3rem; } .panel { padding: 1rem; } }
   </style>
 </head>
 <body>
@@ -31,23 +49,28 @@
     </section>
 
     <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
+      <section class="panel patient-card" aria-labelledby="patient-heading">
+        <p class="eyebrow" id="patient-heading">Patient</p>
+        <p id="patient-name" class="patient-name"></p>
+        <div id="demographics" class="demographics"></div>
+      </section>
 
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
+      <section class="panel">
+        <h2>Allergies</h2>
+        <ul id="allergies" class="section-list"></ul>
+      </section>
+      <section class="panel">
+        <h2>Medications</h2>
+        <ul id="medications" class="section-list"></ul>
+      </section>
+      <section class="panel">
+        <h2>Results</h2>
+        <ul id="results" class="section-list"></ul>
+      </section>
 
-      <section>
+      <section class="panel">
         <h2>SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
+        <p class="muted">Create a secure, scannable link to share your International Patient Summary.</p>
         <p><button id="share" type="button">Create health link</button></p>
         <p id="share-status" class="muted"></p>
         <textarea id="share-link" hidden readonly></textarea>
@@ -89,19 +112,15 @@
       var id = client.patient.id;
       return Promise.all([
         client.patient.read(),
-        search(client, "Condition", id),
         search(client, "AllergyIntolerance", id),
         search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
         search(client, "Observation", id)
       ]).then(function (rows) {
         summary = {
           patient: rows[0],
-          problems: rows[1],
-          allergies: rows[2],
-          medications: rows[3],
-          immunizations: rows[4],
-          results: rows[5]
+          allergies: rows[1],
+          medications: rows[2],
+          results: rows[3]
         };
         return summary;
       });
@@ -119,16 +138,28 @@
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
-        formatAge(patient.birthDate)
-      ].join(" · ");
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
+      document.getElementById("patient-name").textContent = formatName(patient);
+      var demographics = [
+        ["Date of birth", patient.birthDate || "Not recorded"],
+        ["Age", formatAge(patient.birthDate)],
+        ["Sex", patient.gender || "Not recorded"],
+        ["Marital status", codeText(patient.maritalStatus) || "Not recorded"]
+      ];
+      document.getElementById("demographics").textContent = "";
+      demographics.forEach(function (item) {
+        var block = document.createElement("div");
+        var label = document.createElement("p");
+        label.className = "eyebrow";
+        label.textContent = item[0];
+        var value = document.createElement("div");
+        value.className = "demographic-value";
+        value.textContent = item[1];
+        block.appendChild(label);
+        block.appendChild(value);
+        document.getElementById("demographics").appendChild(block);
+      });
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
-      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
       fillList("results", data.results, resultLine);
     }
 
@@ -210,12 +241,10 @@
     function ipsBundle(data) {
       var patient = data.patient;
       var entries = [entry(patient)];
-      var problems = data.problems.map(entry);
       var allergies = data.allergies.map(entry);
       var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
       var results = data.results.map(entry);
-      entries = entries.concat(problems, allergies, medications, immunizations, results);
+      entries = entries.concat(allergies, medications, results);
 
       var composition = {
         resourceType: "Composition",
@@ -226,10 +255,8 @@
         title: "International Patient Summary",
         author: [{ display: "SMART Patient App" }],
         section: [
-          section("Problems", "11450-4", problems),
           section("Allergies and intolerances", "48765-2", allergies),
           section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
           section("Results", "30954-2", results)
         ]
       };
