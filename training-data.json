@@ -4,10 +4,10 @@
   "id": "training-dialysis-patient",
   "entry": [
     {
-      "fullUrl": "Patient/training-jane-doe",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001",
       "resource": {
         "resourceType": "Patient",
-        "id": "training-jane-doe",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001",
         "active": true,
         "name": [
           {
@@ -32,10 +32,10 @@
       }
     },
     {
-      "fullUrl": "AllergyIntolerance/training-penicillin",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1002",
       "resource": {
         "resourceType": "AllergyIntolerance",
-        "id": "training-penicillin",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1002",
         "clinicalStatus": {
           "coding": [
             {
@@ -56,7 +56,7 @@
           "text": "Penicillin"
         },
         "patient": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "reaction": [
           {
@@ -71,14 +71,14 @@
       }
     },
     {
-      "fullUrl": "MedicationRequest/training-epoetin",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1003",
       "resource": {
         "resourceType": "MedicationRequest",
-        "id": "training-epoetin",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1003",
         "status": "active",
         "intent": "order",
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "medicationCodeableConcept": {
           "coding": [
@@ -97,14 +97,14 @@
       }
     },
     {
-      "fullUrl": "MedicationRequest/training-calcitriol",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1004",
       "resource": {
         "resourceType": "MedicationRequest",
-        "id": "training-calcitriol",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1004",
         "status": "active",
         "intent": "order",
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "medicationCodeableConcept": {
           "text": "Calcitriol 0.25 mcg"
@@ -117,14 +117,14 @@
       }
     },
     {
-      "fullUrl": "MedicationRequest/training-sevelamer",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1005",
       "resource": {
         "resourceType": "MedicationRequest",
-        "id": "training-sevelamer",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1005",
         "status": "active",
         "intent": "order",
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "medicationCodeableConcept": {
           "text": "Sevelamer carbonate 800 mg"
@@ -137,10 +137,10 @@
       }
     },
     {
-      "fullUrl": "Observation/training-pre-bp",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1006",
       "resource": {
         "resourceType": "Observation",
-        "id": "training-pre-bp",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1006",
         "status": "final",
         "category": [
           {
@@ -163,7 +163,7 @@
           "text": "Pre-dialysis Blood Pressure"
         },
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "effectiveDateTime": "2026-12-03T08:00:00-05:00",
         "component": [
@@ -205,10 +205,10 @@
       }
     },
     {
-      "fullUrl": "Observation/training-post-bp",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1007",
       "resource": {
         "resourceType": "Observation",
-        "id": "training-post-bp",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1007",
         "status": "final",
         "category": [
           {
@@ -231,7 +231,7 @@
           "text": "Post-dialysis Blood Pressure"
         },
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "effectiveDateTime": "2026-12-03T12:00:00-05:00",
         "component": [
@@ -273,10 +273,10 @@
       }
     },
     {
-      "fullUrl": "Observation/training-post-weight",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1008",
       "resource": {
         "resourceType": "Observation",
-        "id": "training-post-weight",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1008",
         "status": "final",
         "category": [
           {
@@ -304,7 +304,7 @@
           "text": "Post-dialysis body weight"
         },
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "effectiveDateTime": "2026-12-03T12:05:00-05:00",
         "valueQuantity": {
@@ -316,10 +316,10 @@
       }
     },
     {
-      "fullUrl": "Observation/training-treatment-date",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1009",
       "resource": {
         "resourceType": "Observation",
-        "id": "training-treatment-date",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1009",
         "status": "final",
         "code": {
           "coding": [
@@ -332,17 +332,17 @@
           "text": "Last Dialysis Treatment Date"
         },
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "effectiveDateTime": "2026-12-03T12:05:00-05:00",
         "valueDateTime": "2026-12-03"
       }
     },
     {
-      "fullUrl": "Observation/training-potassium",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1010",
       "resource": {
         "resourceType": "Observation",
-        "id": "training-potassium",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1010",
         "status": "final",
         "category": [
           {
@@ -365,7 +365,7 @@
           "text": "Potassium"
         },
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "effectiveDateTime": "2026-12-03T07:30:00-05:00",
         "valueQuantity": {
@@ -377,10 +377,10 @@
       }
     },
     {
-      "fullUrl": "Observation/training-hemoglobin",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1011",
       "resource": {
         "resourceType": "Observation",
-        "id": "training-hemoglobin",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1011",
         "status": "final",
         "category": [
           {
@@ -403,7 +403,7 @@
           "text": "Hemoglobin"
         },
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "effectiveDateTime": "2026-12-03T07:30:00-05:00",
         "valueQuantity": {
@@ -415,10 +415,10 @@
       }
     },
     {
-      "fullUrl": "Observation/training-phosphorus",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1012",
       "resource": {
         "resourceType": "Observation",
-        "id": "training-phosphorus",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1012",
         "status": "final",
         "category": [
           {
@@ -441,7 +441,7 @@
           "text": "Phosphate"
         },
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "effectiveDateTime": "2026-12-03T07:30:00-05:00",
         "valueQuantity": {
@@ -453,10 +453,10 @@
       }
     },
     {
-      "fullUrl": "Observation/training-calcium",
+      "fullUrl": "urn:uuid:8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1013",
       "resource": {
         "resourceType": "Observation",
-        "id": "training-calcium",
+        "id": "8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1013",
         "status": "final",
         "category": [
           {
@@ -479,7 +479,7 @@
           "text": "Calcium"
         },
         "subject": {
-          "reference": "Patient/training-jane-doe"
+          "reference": "Patient/8c6f0c2a-7a3b-4e19-9f52-0a3e2d4b1001"
         },
         "effectiveDateTime": "2026-12-03T07:30:00-05:00",
         "valueQuantity": {
