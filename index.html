@@ -32,6 +32,7 @@
     button:hover { filter: brightness(.93); }
     textarea { width: 100%; min-height: 5rem; margin-top: .5rem; padding: .75rem; border: 1px solid var(--line); border-radius: 9px; }
     .error { color: #8a1f1f; }
+    .training-banner { background: #fff4d6; border: 1px solid #ead28a; border-radius: 10px; padding: .8rem 1rem; font-weight: 650; }
     .muted { color: var(--muted); }
     #qr { display: none; margin-top: .75rem; background: white; width: fit-content; padding: .75rem; border: 1px solid var(--line); border-radius: 12px; }
     #signed-out { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; }
@@ -46,10 +47,12 @@
     <section id="signed-out">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
       <ul>
-        <li><a href="./launch.html">Sign in</a></li>
+        <li><a href="./launch.html">Sign in to SMART Sandbox</a></li>
+        <li><a href="?mode=training">Open FHIR R4 Training Mode</a> <span class="muted">(fictional data, no sign-in)</span></li>
         <li><a href="./health.html">Health check</a></li>
       </ul>
     </section>
+    <p id="training-banner" class="training-banner" hidden>TRAINING MODE — fictional educational data only. <a href="./">Return to SMART Sandbox</a></p>
 
     <section id="record" hidden>
       <section class="panel patient-card" aria-labelledby="patient-heading">
@@ -112,12 +115,18 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
 
-    FHIR.oauth2.ready()
-      .then(loadSummary)
-      .then(showSummary)
-      .catch(function (error) {
-        if (cameBackFromAuth) showError(error);
-      });
+    if (params.get("mode") === "training") {
+      loadTrainingSummary()
+        .then(showSummary)
+        .catch(showError);
+    } else {
+      FHIR.oauth2.ready()
+        .then(loadSummary)
+        .then(showSummary)
+        .catch(function (error) {
+          if (cameBackFromAuth) showError(error);
+        });
+    }
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
@@ -130,6 +139,31 @@
         document.getElementById("share-status").textContent = error.message || String(error);
       });
     });
+
+    // Load a local FHIR R4 Bundle containing fictional training resources.
+    // This path does not use OAuth or contact an external FHIR server.
+    function loadTrainingSummary() {
+      document.getElementById("training-banner").hidden = false;
+      return fetch("./training-data.json", { cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Could not load training-data.json (" + response.status + ").");
+          return response.json();
+        })
+        .then(function (bundle) {
+          if (bundle.resourceType !== "Bundle" || !Array.isArray(bundle.entry)) {
+            throw new Error("The training file is not a valid FHIR Bundle.");
+          }
+          var resources = bundle.entry.map(function (item) { return item.resource; }).filter(Boolean);
+          var patient = resources.find(function (item) { return item.resourceType === "Patient"; });
+          if (!patient) throw new Error("The training Bundle does not contain a Patient resource.");
+          return {
+            patient: patient,
+            allergies: resources.filter(function (item) { return item.resourceType === "AllergyIntolerance"; }),
+            medications: resources.filter(function (item) { return item.resourceType === "MedicationRequest"; }),
+            results: resources.filter(function (item) { return item.resourceType === "Observation"; })
+          };
+        });
+    }
 
     // The sandbox does not implement Patient/$summary. These reads are the
     // sections of an International Patient Summary, scoped to the signed-in patient.
