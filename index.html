@@ -185,7 +185,7 @@
       var options = {};
       if (type === "Observation") {
         // Read every Observation page so newly added dialysis samples are not hidden by an older first page.
-        url += "&_count=100&_sort=-date";
+        url += "&_count=100";
         options.pageLimit = 0;
       } else {
         url += "&_count=20";
