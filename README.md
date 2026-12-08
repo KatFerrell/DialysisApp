@@ -29,3 +29,10 @@ These URLs assume a project site with the default domain. A repository named `<o
 ## Patient sign-in
 
 `launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope includes `patient/Patient.read` plus the summary resources (AllergyIntolerance, Condition, MedicationRequest, Immunization, Observation). The sandbox does not implement `Patient/$summary`, so `index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+
+
+## Synthetic dialysis observations for sandbox testing
+
+After signing in and selecting a SMART sandbox patient, the record page offers **Add synthetic dialysis examples**. It creates five clearly labeled sample Observations for that selected patient: dialysis session date, hepatitis B surface antigen, pre- and post-dialysis blood pressure, and measured dry body weight. Existing examples are detected by identifier so clicking again skips them.
+
+The app requests `patient/Observation.write` for this opt-in action. These examples are synthetic test data in the shared sandbox, not clinical information. Use only sandbox patients. The sandbox may reject writes depending on its current server policy or the authorization it grants.
