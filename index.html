@@ -77,7 +77,18 @@
             <p class="eyebrow">Post Blood Pressure</p>
             <div id="dialysis-post-bp" class="demographic-value">Not recorded</div>
           </div>
+          <div>
+            <p class="eyebrow">Dry weight</p>
+            <div id="dialysis-dry-weight" class="demographic-value">Not recorded</div>
+          </div>
+          <div>
+            <p class="eyebrow">Hepatitis B surface antigen</p>
+            <div id="dialysis-hbsag" class="demographic-value">Not recorded</div>
+          </div>
         </div>
+        <p class="muted">The example-data action writes clearly labeled synthetic observations to this selected sandbox patient.</p>
+        <button id="seed-dialysis" type="button">Add synthetic dialysis examples</button>
+        <p id="seed-status" class="muted" aria-live="polite"></p>
       </section>
 
       <section class="panel">
@@ -111,6 +122,7 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
+    var activeClient = null;
 
     FHIR.oauth2.ready()
       .then(loadSummary)
@@ -131,9 +143,26 @@
       });
     });
 
+    document.getElementById("seed-dialysis").addEventListener("click", function () {
+      var button = document.getElementById("seed-dialysis");
+      var status = document.getElementById("seed-status");
+      button.disabled = true;
+      status.textContent = "Adding synthetic observations…";
+      seedDialysisExamples(activeClient)
+        .then(function (result) {
+          status.textContent = result;
+          return loadSummary(activeClient).then(showSummary);
+        })
+        .catch(function (error) {
+          status.textContent = "Could not add the sample observations: " + ((error && error.message) || String(error));
+        })
+        .then(function () { button.disabled = false; });
+    });
+
     // The sandbox does not implement Patient/$summary. These reads are the
     // sections of an International Patient Summary, scoped to the signed-in patient.
     function loadSummary(client) {
+      activeClient = client;
       var id = client.patient.id;
       return Promise.all([
         client.patient.read(),
@@ -268,9 +297,15 @@
         node.textContent = value || "Not recorded";
       }
 
-      // LOINC 8344-4 identifies post-dialysis body weight in the supplied sample.
+      // LOINC 8344-4 is post-dialysis body weight; 8341-0 is measured dry body weight.
       var postWeight = latest(candidates.filter(function (item) {
         return hasLoinc(item.resource, "8344-4") || /post[ -]?(dialysis[ -]?)?(body )?weight|weight[ -]?post/.test(item.label);
+      }));
+      var dryWeight = latest(candidates.filter(function (item) {
+        return hasLoinc(item.resource, "8341-0") || /dry[ -]?(body )?weight/.test(item.label);
+      }));
+      var hbsag = latest(candidates.filter(function (item) {
+        return hasLoinc(item.resource, "5196-1") || /hepatitis b.{0,20}surface antigen|hbsag/.test(item.label);
       }));
       // The panel code is LOINC 85354-9; the pre/post distinction is in code.text.
       var preBp = latest(candidates.filter(function (item) {
@@ -289,6 +324,94 @@
       show("dialysis-post-weight", postWeight, false);
       show("dialysis-pre-bp", preBp, false);
       show("dialysis-post-bp", postBp, false);
+      show("dialysis-dry-weight", dryWeight, false);
+      var hbsagNode = document.getElementById("dialysis-hbsag");
+      if (!hbsag) {
+        hbsagNode.textContent = "Not recorded";
+      } else {
+        var hbsagValue = hbsag.value || "Result not recorded";
+        var hbsagDate = observationDate(hbsag.resource);
+        hbsagNode.textContent = hbsagValue + (hbsagDate ? " · " + hbsagDate : "");
+      }
+    }
+
+    // Add one labeled synthetic sample for each requested dialysis result to the signed-in sandbox patient.
+    // Existing sample identifiers are checked first, so repeated clicks do not duplicate these resources.
+    function seedDialysisExamples(client) {
+      if (!client || !client.patient || !client.patient.id) {
+        return Promise.reject(new Error("Sign in to a sandbox patient first."));
+      }
+      var patientId = client.patient.id;
+      var identifierSystem = "https://dialysisapp.example/identifier/synthetic-dialysis-demo";
+      var note = [{ text: "Synthetic sandbox demonstration data only; not clinical data." }];
+      function dateAgo(days) {
+        var date = new Date();
+        date.setDate(date.getDate() - days);
+        return date.toISOString().slice(0, 10);
+      }
+      function observation(key, code, display, date, values) {
+        return Object.assign({
+          resourceType: "Observation",
+          status: "final",
+          identifier: [{ system: identifierSystem, value: key }],
+          category: [{
+            coding: [{
+              system: "http://terminology.hl7.org/CodeSystem/observation-category",
+              code: code === "5196-1" ? "laboratory" : "vital-signs",
+              display: code === "5196-1" ? "Laboratory" : "Vital Signs"
+            }]
+          }],
+          code: { coding: [{ system: "http://loinc.org", code: code, display: display }], text: display },
+          subject: { reference: "Patient/" + patientId },
+          effectiveDateTime: date + "T12:00:00Z",
+          note: note
+        }, values);
+      }
+      var examples = [
+        observation("dialysis-session-date", "72049-0", "Date dialysis session [ESRD]", dateAgo(1), {
+          valueDateTime: dateAgo(1)
+        }),
+        observation("hbsag", "5196-1", "Hepatitis B virus surface Ag", dateAgo(30), {
+          valueCodeableConcept: {
+            coding: [{ system: "http://snomed.info/sct", code: "260385009", display: "Negative" }],
+            text: "Non-reactive (synthetic)"
+          }
+        }),
+        observation("predialysis-bp", "85354-9", "Pre-dialysis blood pressure", dateAgo(1), {
+          component: [
+            { code: { coding: [{ system: "http://loinc.org", code: "8480-6", display: "Systolic blood pressure" }] }, valueQuantity: { value: 142, unit: "mmHg", system: "http://unitsofmeasure.org", code: "mm[Hg]" } },
+            { code: { coding: [{ system: "http://loinc.org", code: "8462-4", display: "Diastolic blood pressure" }] }, valueQuantity: { value: 88, unit: "mmHg", system: "http://unitsofmeasure.org", code: "mm[Hg]" } }
+          ]
+        }),
+        observation("postdialysis-bp", "85354-9", "Post-dialysis blood pressure", dateAgo(1), {
+          component: [
+            { code: { coding: [{ system: "http://loinc.org", code: "8480-6", display: "Systolic blood pressure" }] }, valueQuantity: { value: 124, unit: "mmHg", system: "http://unitsofmeasure.org", code: "mm[Hg]" } },
+            { code: { coding: [{ system: "http://loinc.org", code: "8462-4", display: "Diastolic blood pressure" }] }, valueQuantity: { value: 76, unit: "mmHg", system: "http://unitsofmeasure.org", code: "mm[Hg]" } }
+          ]
+        }),
+        observation("dry-weight", "8341-0", "Dry body weight Measured", dateAgo(1), {
+          valueQuantity: { value: 70, unit: "kg", system: "http://unitsofmeasure.org", code: "kg" }
+        })
+      ];
+      var added = 0;
+      var skipped = 0;
+      return examples.reduce(function (chain, resource) {
+        return chain.then(function () {
+          var token = encodeURIComponent(identifierSystem + "|" + resource.identifier[0].value);
+          var patient = encodeURIComponent(patientId);
+          return client.request("Observation?patient=" + patient + "&identifier=" + token).then(function (bundle) {
+            if (((bundle && bundle.entry) || []).length) {
+              skipped += 1;
+              return;
+            }
+            return client.request({ url: "Observation", method: "POST", body: resource }).then(function () {
+              added += 1;
+            });
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        return "Added " + added + " and skipped " + skipped + " existing synthetic observations.";
+      });
     }
 
     function fillList(id, items, label) {
@@ -416,7 +539,9 @@
         var postBp = hasLoinc(item.resource, "85354-9") && /post[ -]dialysis/.test(label);
         var treatmentDate = hasLoinc(item.resource, "72049-0")
           || /dialysis.{0,30}(treatment|session|date)|((treatment|session)[ -]?date).{0,30}dialysis/.test(label);
-        return postWeight || preBp || postBp || treatmentDate;
+        var dryWeight = hasLoinc(item.resource, "8341-0") || /dry[ -]?(body )?weight/.test(label);
+        var hbsag = hasLoinc(item.resource, "5196-1") || /hepatitis b.{0,20}surface antigen|hbsag/.test(label);
+        return postWeight || preBp || postBp || treatmentDate || dryWeight || hbsag;
       });
     }
 
