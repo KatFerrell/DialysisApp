@@ -66,10 +66,6 @@
             <div id="dialysis-date" class="demographic-value">Not recorded</div>
           </div>
           <div>
-            <p class="eyebrow">Post weight</p>
-            <div id="dialysis-post-weight" class="demographic-value">Not recorded</div>
-          </div>
-          <div>
             <p class="eyebrow">Pre Blood Pressure</p>
             <div id="dialysis-pre-bp" class="demographic-value">Not recorded</div>
           </div>
@@ -311,10 +307,6 @@
         node.textContent = value || "Not recorded";
       }
 
-      // LOINC 8344-4 is post-dialysis body weight; 8341-0 is measured dry body weight.
-      var postWeight = latest(candidates.filter(function (item) {
-        return hasLoinc(item.resource, "8344-4") || /post[ -]?(dialysis[ -]?)?(body )?weight|weight[ -]?post/.test(item.label);
-      }));
       var dryWeight = latest(candidates.filter(function (item) {
         return hasLoinc(item.resource, "8341-0") || /dry[ -]?(body )?weight/.test(item.label);
       }));
@@ -335,7 +327,6 @@
       }));
 
       show("dialysis-date", treatmentDate, true);
-      show("dialysis-post-weight", postWeight, false);
       show("dialysis-pre-bp", preBp, false);
       show("dialysis-post-bp", postBp, false);
       show("dialysis-dry-weight", dryWeight, false);
@@ -547,15 +538,13 @@
     function dialysisEntries(results) {
       return results.filter(function (item) {
         var label = observationLabel(item.resource);
-        var postWeight = hasLoinc(item.resource, "8344-4")
-          || /post[ -]?(dialysis[ -]?)?(body )?weight|weight[ -]?post/.test(label);
         var preBp = hasLoinc(item.resource, "85354-9") && /pre[ -]dialysis/.test(label);
         var postBp = hasLoinc(item.resource, "85354-9") && /post[ -]dialysis/.test(label);
         var treatmentDate = hasLoinc(item.resource, "72049-0")
           || /dialysis.{0,30}(treatment|session|date)|((treatment|session)[ -]?date).{0,30}dialysis/.test(label);
         var dryWeight = hasLoinc(item.resource, "8341-0") || /dry[ -]?(body )?weight/.test(label);
         var hbsag = hasLoinc(item.resource, "5196-1") || /hepatitis b.{0,20}surface antigen|hbsag/.test(label);
-        return postWeight || preBp || postBp || treatmentDate || dryWeight || hbsag;
+        return preBp || postBp || treatmentDate || dryWeight || hbsag;
       });
     }
 
