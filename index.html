@@ -552,7 +552,11 @@
     // It reads the latest date, HBsAg result, pre/post blood pressures, and dry weight.
     function dialysisNarrative(results) {
       var observations = results.map(function (item) {
-        return { resource: item, label: observationLabel(item), value: observationValue(item) };
+        return {
+          resource: item.resource,
+          label: observationLabel(item.resource),
+          value: observationValue(item.resource)
+        };
       });
       function latest(items) {
         return items.sort(function (a, b) {
