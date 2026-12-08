@@ -513,7 +513,7 @@
         section: [
           section("Allergies and intolerances", "48765-2", allergies),
           section("Medications", "10160-0", medications),
-          section("Last Dialysis Treatment", null, dialysisEntries(results)),
+          section("Last Dialysis Treatment", null, dialysisEntries(results), dialysisNarrative(results)),
           section("Results", "30954-2", results)
         ]
       };
@@ -548,9 +548,67 @@
       });
     }
 
-    function section(title, code, entries) {
+    // Build a human-readable dialysis summary for the QR viewer's IPS section.
+    // It reads the latest date, HBsAg result, pre/post blood pressures, and dry weight.
+    function dialysisNarrative(results) {
+      var observations = results.map(function (item) {
+        return { resource: item, label: observationLabel(item), value: observationValue(item) };
+      });
+      function latest(items) {
+        return items.sort(function (a, b) {
+          var aDate = a.resource.effectiveDateTime || a.resource.issued || a.resource.valueDateTime || "";
+          var bDate = b.resource.effectiveDateTime || b.resource.issued || b.resource.valueDateTime || "";
+          return new Date(bDate || 0) - new Date(aDate || 0);
+        })[0] || null;
+      }
+      function hasCode(item, code) {
+        return !!(item.resource.code && (item.resource.code.coding || []).some(function (coding) {
+          return coding.system === "http://loinc.org" && coding.code === code;
+        }));
+      }
+      function escapeXhtml(value) {
+        return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function row(label, item, dateOnly) {
+        var value = item
+          ? (dateOnly ? observationDate(item.resource) : (item.value || "Not recorded"))
+          : "Not recorded";
+        var date = item && !dateOnly ? observationDate(item.resource) : "";
+        var text = escapeXhtml(value || "Not recorded");
+        if (date) text += " <span>(date: " + escapeXhtml(date) + ")</span>";
+        return "<li><strong>" + escapeXhtml(label) + ":</strong> " + text + "</li>";
+      }
+
+      var treatmentDate = latest(observations.filter(function (item) {
+        return hasCode(item, "72049-0")
+          || /dialysis.{0,30}(treatment|session|date)|((treatment|session)[ -]?date).{0,30}dialysis/.test(item.label);
+      }));
+      var hbsag = latest(observations.filter(function (item) {
+        return hasCode(item, "5196-1") || /hepatitis b.{0,20}surface antigen|hbsag/.test(item.label);
+      }));
+      var preBp = latest(observations.filter(function (item) {
+        return hasCode(item, "85354-9") && /pre[ -]dialysis/.test(item.label);
+      }));
+      var postBp = latest(observations.filter(function (item) {
+        return hasCode(item, "85354-9") && /post[ -]dialysis/.test(item.label);
+      }));
+      var dryWeight = latest(observations.filter(function (item) {
+        return hasCode(item, "8341-0") || /dry[ -]?(body )?weight/.test(item.label);
+      }));
+      return "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul>"
+        + row("Last date of dialysis", treatmentDate, true)
+        + row("Hepatitis B surface antigen", hbsag, false)
+        + row("Pre-dialysis blood pressure", preBp, false)
+        + row("Post-dialysis blood pressure", postBp, false)
+        + row("Dry weight", dryWeight, false)
+        + "</ul></div>";
+    }
+
+    function section(title, code, entries, narrative) {
       var section = { title: title };
       if (code) section.code = loinc(code, title);
+      if (narrative) section.text = { status: "generated", div: narrative };
       if (entries.length) {
         section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
       } else {
