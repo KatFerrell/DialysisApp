@@ -404,7 +404,7 @@
               skipped += 1;
               return;
             }
-            return client.request({ url: "Observation", method: "POST", body: resource }).then(function () {
+            return client.create(resource, { headers: { "Content-Type": "application/fhir+json" } }).then(function () {
               added += 1;
             });
           });
