@@ -343,7 +343,7 @@
     }
 
     // Add one labeled synthetic sample for each requested dialysis result to the signed-in sandbox patient.
-    // Existing sample identifiers are checked first, so repeated clicks do not duplicate these resources.
+    // Existing sample identifiers are checked first, so repeated sandbox launches do not duplicate these resources.
     function seedDialysisExamples(client, existingObservations) {
       if (!client || !client.patient || !client.patient.id) {
         return Promise.reject(new Error("Sign in to a sandbox patient first."));
