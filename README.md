@@ -33,6 +33,6 @@ These URLs assume a project site with the default domain. A repository named `<o
 
 ## Synthetic dialysis observations for sandbox testing
 
-After signing in and selecting a SMART sandbox patient, the record page offers **Add synthetic dialysis examples**. It creates five clearly labeled sample Observations for that selected patient: dialysis session date, hepatitis B surface antigen, pre- and post-dialysis blood pressure, and measured dry body weight. Existing examples are detected by identifier so clicking again skips them.
+After signing in and selecting a SMART sandbox patient, the app automatically loads five clearly labeled synthetic Observations for that patient if they are not already present: dialysis session date, hepatitis B surface antigen, pre- and post-dialysis blood pressure, and measured dry body weight. Existing examples are detected by identifier so repeated launches skip them.
 
-The app requests `patient/Observation.write` for this opt-in action. These examples are synthetic test data in the shared sandbox, not clinical information. Use only sandbox patients. The sandbox may reject writes depending on its current server policy or the authorization it grants.
+The app requests `patient/Observation.write` to add these examples. They are synthetic test data in the shared sandbox, not clinical information. Use only sandbox patients. The sandbox may reject writes depending on its current server policy or the authorization it grants.
