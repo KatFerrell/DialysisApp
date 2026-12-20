@@ -155,7 +155,7 @@
         summary = {
           patient: rows[0],
           allergies: rows[1],
-          medications: rows[2],
+          medications: uniqueMedications(rows[2]),
           results: rows[3]
         };
         return summary;
@@ -615,6 +615,20 @@
       return codeText(resource.medicationCodeableConcept)
         || (resource.medicationReference && resource.medicationReference.display)
         || "Medication";
+    }
+
+    // Collapse repeated medication requests with the same visible name and dose instructions.
+    // Entries with different dosing instructions remain separate so distinct prescriptions are kept.
+    function uniqueMedications(items) {
+      var seen = Object.create(null);
+      return items.filter(function (resource) {
+        var name = medicationName(resource).toLowerCase().replace(/\\s+/g, " ").trim();
+        var dosage = JSON.stringify(resource.dosageInstruction || []);
+        var key = name + "|" + dosage;
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      });
     }
 
     function resultLine(resource) {
