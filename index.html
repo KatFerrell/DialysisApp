@@ -82,8 +82,7 @@
             <div id="dialysis-hbsag" class="demographic-value">Not recorded</div>
           </div>
         </div>
-        <p class="muted">Clearly marked synthetic dialysis examples load for this sandbox patient at sign-in.</p>
-        <p id="seed-status" class="muted" aria-live="polite"></p>
+        <p class="muted">Synthetic example values are displayed locally for demonstration and are not saved to the sandbox.</p>
       </section>
 
       <section class="panel">
@@ -117,27 +116,12 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
-    var activeClient = null;
 
     FHIR.oauth2.ready()
       .then(function (client) {
-        activeClient = client;
-        var status = document.getElementById("seed-status");
-        status.textContent = "Loading synthetic dialysis examples…";
         return loadSummary(client).then(function (data) {
-          showSummary(data);
-          return seedDialysisExamples(client, data.results)
-            .then(function (seedResult) {
-              status.textContent = seedResult.message;
-              return loadSummary(client).then(function (updated) {
-                mergeObservations(updated, seedResult.resources);
-                return updated;
-              });
-            })
-            .catch(function (error) {
-              status.textContent = "Could not load sandbox examples: " + ((error && error.message) || String(error));
-              return data;
-            });
+          mergeObservations(data, syntheticDialysisExamples(client.patient.id));
+          return data;
         });
       })
       .then(showSummary)
@@ -344,13 +328,11 @@
 
     // Add one labeled synthetic sample for each requested dialysis result to the signed-in sandbox patient.
     // Existing sample identifiers are checked first, so repeated sandbox launches do not duplicate these resources.
-    function seedDialysisExamples(client, existingObservations) {
-      if (!client || !client.patient || !client.patient.id) {
-        return Promise.reject(new Error("Sign in to a sandbox patient first."));
-      }
-      var patientId = client.patient.id;
+    // Build clearly labeled dialysis examples in memory for the selected sandbox patient.
+    // These values appear in the app and health link but are never sent to the FHIR server.
+    function syntheticDialysisExamples(patientId) {
       var identifierSystem = "https://dialysisapp.example/identifier/synthetic-dialysis-demo";
-      var note = [{ text: "Synthetic sandbox demonstration data only; not clinical data." }];
+      var note = [{ text: "Synthetic local demo data only; not sent to the sandbox." }];
       function dateAgo(days) {
         var date = new Date();
         date.setDate(date.getDate() - days);
@@ -374,7 +356,7 @@
           note: note
         }, values);
       }
-      var examples = [
+      return [
         observation("dialysis-session-date", "72049-0", "Date dialysis session [ESRD]", dateAgo(1), {
           valueDateTime: dateAgo(1)
         }),
@@ -400,46 +382,6 @@
           valueQuantity: { value: 70, unit: "kg", system: "http://unitsofmeasure.org", code: "kg" }
         })
       ];
-      var added = 0;
-      var skipped = 0;
-      var displayResources = [];
-      function sameExample(observation, key) {
-        return ((observation && observation.identifier) || []).some(function (identifier) {
-          return identifier.system === identifierSystem && identifier.value === key;
-        });
-      }
-      return examples.reduce(function (chain, resource) {
-        return chain.then(function () {
-          var key = resource.identifier[0].value;
-          var loaded = (existingObservations || []).filter(function (observation) {
-            return sameExample(observation, key);
-          })[0];
-          if (loaded) {
-            skipped += 1;
-            displayResources.push(loaded);
-            return;
-          }
-          var token = encodeURIComponent(identifierSystem + "|" + key);
-          var patient = encodeURIComponent(patientId);
-          return client.request("Observation?patient=" + patient + "&identifier=" + token).then(function (bundle) {
-            var existing = ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean)[0];
-            if (existing) {
-              skipped += 1;
-              displayResources.push(existing);
-              return;
-            }
-            return client.create(resource, { headers: { "Content-Type": "application/fhir+json" } }).then(function (created) {
-              added += 1;
-              displayResources.push(created && created.resourceType === "Observation" ? created : resource);
-            });
-          });
-        });
-      }, Promise.resolve()).then(function () {
-        return {
-          message: "Added " + added + " and skipped " + skipped + " existing synthetic observations.",
-          resources: displayResources
-        };
-      });
     }
 
     // Add successful sample resources to the visible results if the server has not returned them yet.
