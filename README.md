@@ -76,7 +76,7 @@ The app does not request Observation write access and does not create, update, o
 - **Health-link handling:** the browser encrypts the IPS and uploads the encrypted file to the public [SHL demo API](https://api.vaxx.link). The link fragment contains the decryption key and is not sent in ordinary HTTP requests. The QR opens the [SMART Health Link viewer](https://viewer.tcpdev.org/).
 - **Limitations:** the sandbox may have incomplete records; synthetic examples are only for demonstration; the public demo link service is not intended for production. A real deployment should use controlled hosting and suitable retention settings.
 
-## Requirement 6 (optional): Patient-facing “Kill the Clipboard” feature
+## Requirement 6: Patient-facing “Kill the Clipboard” feature
 
 The QR health link lets a dialysis patient share available treatment information while traveling or when a natural disaster closes their clinic. The linked IPS can include medication requests, dialysis dates, pre/post-treatment blood pressures, dry weight, hepatitis B surface antigen result/date, and other information returned for the selected patient.
 
