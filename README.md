@@ -1,11 +1,11 @@
 # SMART Dialysis Patient Summary
 
-A patient-facing SMART on FHIR app for dialysis patients. It helps a patient review and share available treatment information while traveling or when a natural disaster closes their dialysis clinic. Its main feature creates an encrypted International Patient Summary (IPS) and a QR code that a care team can scan.
+A patient-facing SMART on FHIR app for dialysis patients. It helps a patient review and share recent treatment information while traveling or when a natural disaster closes their dialysis clinic. Its main feature creates an encrypted International Patient Summary (IPS) and a QR code that a care team can scan.
 
 The app runs as static HTML, CSS, and JavaScript on GitHub Pages and connects to the SMART Health IT R4 sandbox, which contains synthetic patients only.
 
-- **Patient sign-in:** [launch the app](https://katferrell.github.io/DialysisApp/launch.html)
-- **Repository:** [KatFerrell/DialysisApp](https://github.com/KatFerrell/DialysisApp)
+- **App:** https://katferrell.github.io/DialysisApp/launch.html
+- **Repository:** https://github.com/KatFerrell/DialysisApp
 
 ## Launch instructions
 
@@ -21,11 +21,10 @@ If sign-in fails, close the tab and start again from the patient sign-in URL. Af
 
 **Who it is for:** dialysis patients who need to share treatment information with a care team.
 
-**Purpose:** make available dialysis information easier to provide during travel or when a natural disaster closes a dialysis clinic, so patients have a scannable summary instead of relying on a stack of papers or entering the same details repeatedly.
+**Purpose:** make available dialysis information easier to provide during travel or when a natural disaster closes a dialysis clinic, so patients have a scannable summary instead of relying on a stack of papers.
 
-**What the app does:** after patient sign-in, it shows demographics, allergies, medications, observations, and a dialysis-focused summary. The patient can create an encrypted IPS health link and QR code for sharing.
+**What the app does:** after patient sign-in, it shows demographics, allergies, a dialysis-focused summary, and medications. The patient can create an encrypted IPS health link and QR code for sharing.
 
-**What changed from the starter app:** the patient-facing SMART sign-in flow remains. The app adds dialysis date, pre/post-treatment blood pressure, dry weight, and hepatitis B surface antigen result/date; local synthetic examples for demonstrations; and a readable dialysis section in the QR-linked IPS.
 
 ## Requirement 2: FHIR data retrieval and use
 
@@ -64,7 +63,7 @@ The app does not request Observation write access and does not create, update, o
 - Labels use familiar patient-facing wording, including **Pre-dialysis blood pressure**, **Post-dialysis blood pressure**, **Dry weight**, and **Hepatitis B surface antigen**.
 - Dialysis and lab dates are shown with their results when available. Blood pressure values include systolic and diastolic numbers with units.
 - Missing individual values display **Not recorded**. Empty lists say **None recorded**, meaning the sandbox returned no matching entries; this does not establish that the patient has none.
-- Medication rows with the same name and dosing instructions are shown once. Entries with different dosing instructions remain separate.
+- Medication rows with the same name and dosing instructions are shown once.
 - The app presents the data returned by the sandbox; it does not verify that the record is complete or clinically accurate.
 - Synthetic dialysis examples are visibly identified as demonstration data. Example values include 142/88 mmHg before treatment, 124/76 mmHg after treatment, dry weight 70 kg, and a non-reactive HBsAg result dated 10 days before launch. These examples are not clinical measurements.
 
@@ -78,9 +77,9 @@ The app does not request Observation write access and does not create, update, o
 
 ## Requirement 6: Patient-facing “Kill the Clipboard” feature
 
-The QR health link lets a dialysis patient share available treatment information while traveling or when a natural disaster closes their clinic. The linked IPS can include medication requests, dialysis dates, pre/post-treatment blood pressures, dry weight, hepatitis B surface antigen result/date, and other information returned for the selected patient.
+The QR health link lets a dialysis patient share available treatment information while traveling or when a natural disaster closes their clinic. The linked IPS can include dialysis dates, pre/post-treatment blood pressures, dry weight, hepatitis B surface antigen result/date, and other information returned for the selected patient.
 
-This can reduce the need to carry and repeatedly hand over a stack of papers or re-enter the same treatment details. The patient opens **Create health link**, then shares the generated QR code with the receiving care team.
+This can reduce the need to carry and repeatedly hand over a stack of papers when away from the clinic. The patient opens **Create health link**, then shares the generated QR code with the receiving care team.
 
 ## Files
 
