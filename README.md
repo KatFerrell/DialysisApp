@@ -4,6 +4,10 @@ A patient-facing SMART on FHIR app for dialysis patients. It helps a patient rev
 
 The app runs as static HTML, CSS, and JavaScript on GitHub Pages and connects to the SMART Health IT R4 sandbox, which contains synthetic patients only.
 
+## What changed from the starter app
+
+The app keeps the patient-facing SMART sign-in flow and adds a dialysis-focused summary: dialysis date, dry weight, pre/post treatment blood pressures, and hepatitis B surface antigen result/date. It also supplies labeled local synthetic examples when the selected record lacks them and includes a readable dialysis section in the QR-linked IPS. It remains read-only against the patient’s FHIR record.
+
 ## Recording requirements
 
 The recording should show and explain all five required items. The sixth item is optional.
