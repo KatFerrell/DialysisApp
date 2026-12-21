@@ -2,6 +2,17 @@
 
 A patient-facing SMART on FHIR app for reviewing a selected synthetic patient in the SMART Health IT R4 sandbox. It displays patient demographics, allergies, medications, observations, and a dialysis summary. It runs as static HTML, CSS, and JavaScript on GitHub Pages.
 
+## Target requirements
+
+The following six items describe the requested project scope. The current app is a patient-facing summary; provider search, filters, patient result tables, and CSV/Power BI exports are not implemented yet.
+
+1. **Provider launch:** Let HIM and quality-improvement staff launch the app through SMART on FHIR and work with synthetic sandbox patients.
+2. **Combined patient filters:** Support up to eleven patient filters and combine selected filters with AND, including demographics, conditions, allergies, medications, and immunizations.
+3. **Search results:** Show one row per matching patient with demographics, PID/MRN, and counts for conditions, allergies, medications, and immunizations.
+4. **Patient record review:** Let staff open a patient record and review demographics, conditions, allergies, medications, immunizations, and recent observations.
+5. **Export and share:** Export search results to CSV or a Power BI FHIR query, and let the user create an International Patient Summary for an individual record.
+6. **Reduce the clipboard burden:** Give dialysis patients a QR code they can share instead of carrying a stack of papers. The linked summary should make available dialysis orders or medication information, pre- and post-treatment blood pressures, and hepatitis B surface antigen dates easy to review.
+
 ## Try the app
 
 - **Patient sign-in:** [launch the app](https://katferrell.github.io/DialysisApp/launch.html)
