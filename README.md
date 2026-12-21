@@ -1,82 +1,95 @@
 # SMART Dialysis Patient Summary
 
-A patient-facing SMART on FHIR app for dialysis patients. It helps a patient review and share recent treatment information when traveling or when a natural disaster closes their dialysis clinic. The main feature creates an encrypted International Patient Summary (IPS) and a QR code that a care team can scan.
+A patient-facing SMART on FHIR app for dialysis patients. It helps a patient review and share available treatment information while traveling or when a natural disaster closes their dialysis clinic. Its main feature creates an encrypted International Patient Summary (IPS) and a QR code that a care team can scan.
 
 The app runs as static HTML, CSS, and JavaScript on GitHub Pages and connects to the SMART Health IT R4 sandbox, which contains synthetic patients only.
 
-## What changed from the starter app
-
-The app keeps the patient-facing SMART sign-in flow and adds a dialysis-focused summary: dialysis date, dry weight, pre/post treatment blood pressures, and hepatitis B surface antigen result/date. It also supplies labeled local synthetic examples when the selected record lacks them and includes a readable dialysis section in the QR-linked IPS. It remains read-only against the patient’s FHIR record.
-
-## Recording requirements
-
-The recording should show and explain all five required items. The sixth item is optional.
-
-| # | Requirement | What to show and explain |
-| --- | --- | --- |
-| 1 | **Working app and clear purpose** | Show the app working, identify dialysis patients as the intended users, explain travel and clinic-closure continuity, demonstrate the QR health-link feature, and describe the dialysis-focused additions compared with the starter app. |
-| 2 | **FHIR data retrieval and use** | Show the patient, allergy, medication, and observation information retrieved. Explain the FHIR resources and patient-scoped requests, and how they populate the patient summary and IPS. |
-| 3 | **SMART workflow and settings** | Show the patient standalone launch, requested read-only scopes, authorization, return to `index.html`, and how the SMART client uses the access token for FHIR requests. |
-| 4 | **Accurate and understandable information** | Explain the patient-friendly labels, the dialysis date, pre/post blood pressures, dry weight, and hepatitis B surface antigen result/date. Show how missing fields are labeled and explain that no returned data does not prove the patient has no such information. |
-| 5 | **Responsible development** | Explain that the sandbox patients and local dialysis examples are synthetic, that FHIR access is read-only, how client secrets and tokens are handled, and the limitations of the public demo services. |
-| 6 (optional) | **Kill the clipboard** | Show the QR code and explain how a patient can share available dialysis-related medication orders, blood-pressure readings, hepatitis B surface antigen dates, and other summary information while traveling or during a clinic closure, reducing repeated data entry and reliance on a stack of papers. |
-
-## Try the app
-
 - **Patient sign-in:** [launch the app](https://katferrell.github.io/DialysisApp/launch.html)
-- **App home:** [My summary](https://katferrell.github.io/DialysisApp/)
-- **Hosting check:** [health.html](https://katferrell.github.io/DialysisApp/health.html)
+- **Repository:** [KatFerrell/DialysisApp](https://github.com/KatFerrell/DialysisApp)
 
-1. Open the patient sign-in page.
-2. Choose a synthetic patient in the SMART sandbox and approve the requested read permissions.
-3. The browser returns to **My summary**.
-4. Select **Create health link** to create an encrypted summary and QR code.
+## Launch instructions
 
-## FHIR data and SMART workflow
+1. Open the patient sign-in URL above. It starts a patient standalone launch and redirects to the sandbox.
+2. Choose a synthetic patient and approve the read permissions.
+3. The sandbox returns to `index.html`, which shows **My summary** for the selected patient.
+4. Select **Create health link** to build an encrypted summary and QR code.
+5. Scan the QR code to open the SMART Health Link viewer.
 
-The app uses SMART patient standalone launch. `launch.html` calls `FHIR.oauth2.authorize()`; after authorization, `index.html` calls `FHIR.oauth2.ready()` to obtain the authorized client and selected patient context.
+If sign-in fails, close the tab and start again from the patient sign-in URL. After changing permissions, sign out and sign in again so the sandbox can issue a token with the current scopes.
 
-The launch requests these read-only scopes:
+## Requirement 1: Working app and clear purpose
 
-```text
-launch/patient openid fhirUser
-patient/Patient.read
-patient/AllergyIntolerance.read
-patient/MedicationRequest.read
-patient/Observation.read
-```
+**Who it is for:** dialysis patients who need to share treatment information with a care team.
 
-The app reads:
+**Purpose:** make available dialysis information easier to provide during travel or when a natural disaster closes a dialysis clinic, so patients have a scannable summary instead of relying on a stack of papers or entering the same details repeatedly.
 
-- **Patient** for identity and demographics.
-- **AllergyIntolerance** for allergy records.
-- **MedicationRequest** for medication orders.
-- **Observation** for results and dialysis-related measurements.
+**What the app does:** after patient sign-in, it shows demographics, allergies, medications, observations, and a dialysis-focused summary. The patient can create an encrypted IPS health link and QR code for sharing.
 
-Requests are scoped to the selected patient. The app assembles an IPS in the browser because the sandbox does not provide `Patient/$summary`. FHIR patient resources are read only; the app does not create, update, or delete them.
+**What changed from the starter app:** the patient-facing SMART sign-in flow remains. The app adds dialysis date, pre/post-treatment blood pressure, dry weight, and hepatitis B surface antigen result/date; local synthetic examples for demonstrations; and a readable dialysis section in the QR-linked IPS.
 
-When the selected record does not contain the dialysis examples, the app adds clearly labeled synthetic examples in browser memory. They are included in the displayed summary and health link, but are not sent to or saved on the FHIR server. Example values include pre-dialysis blood pressure 142/88 mmHg, post-dialysis blood pressure 124/76 mmHg, dry weight 70 kg, and a non-reactive hepatitis B surface antigen result dated 10 days before launch.
+## Requirement 2: FHIR data retrieval and use
 
-## Information and limitations
+**Sandbox:** SMART Health IT R4 at `https://launch.smarthealthit.org/v/r4/sim/…/fhir`. It provides synthetic patient data.
 
-The page shows patient identity, allergies, medications, observations, and a dialysis summary with the latest available dialysis date, pre/post blood pressures, dry weight, and hepatitis B surface antigen result/date. Repeated medication entries with the same name and dosing instructions are shown once; different dosing instructions remain separate.
+| Resource | Request | Used for |
+| --- | --- | --- |
+| Patient | `client.patient.read()` | Patient name, birth date, gender, and marital status |
+| AllergyIntolerance | `AllergyIntolerance?patient={id}&_count=20` | Allergy list |
+| MedicationRequest | `MedicationRequest?patient={id}&_count=20` | Medication list |
+| Observation | `Observation?patient={id}&_count=100` with pagination | Results and dialysis summary |
 
-Fields with no matching result display **Not recorded**. Empty lists mean no matching resources were returned by the sandbox, not that the patient has no allergies or medications. The app shows what the sandbox returns; it does not verify the clinical accuracy or completeness of that data. The synthetic examples are for demonstration and must not be treated as clinical measurements.
+The patient ID comes from the authorized SMART client. Each search is filtered to that selected patient. The app uses LOINC-coded Observations for dialysis date (`72049-0`), blood pressure (`85354-9`), dry weight (`8341-0`), and hepatitis B surface antigen (`5196-1`). Blood pressure panels carry systolic and diastolic components.
 
-## Health links and privacy
+The app builds an IPS document in the browser because the sandbox does not provide `Patient/$summary`. The same resources populate the visible summary and the encrypted health link. If the selected record lacks demonstration examples, the app adds clearly labeled synthetic examples in browser memory only. They are not sent to or saved on the FHIR server.
 
-When the patient selects **Create health link**, the browser encrypts the IPS and uploads the encrypted file to the public [SHL demo API](https://api.vaxx.link). The QR code opens the [SMART Health Link viewer](https://viewer.tcpdev.org/). The decryption key is carried in the link fragment. The demo API and viewer are for testing; a real deployment should use controlled services and suitable retention settings.
+## Requirement 3: SMART workflow and settings
 
-The repository contains no client secret. The app is a public client, and the SMART access token is managed by `fhirclient.js` in the browser session. Use only synthetic sandbox data, never real patient information.
+The app uses [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/) from jsDelivr.
+
+| Setting | Value |
+| --- | --- |
+| Launch | Patient standalone SMART launch |
+| Client ID | `my_web_app` (public client; no client secret) |
+| Redirect URI | `index.html` |
+| FHIR server | SMART Health IT R4 sandbox `iss` built in `launch.html` |
+| Scopes | `launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read patient/Observation.read` |
+| Access | Read-only FHIR access for the selected patient |
+
+`launch.html` calls `FHIR.oauth2.authorize()` with the client ID, scopes, redirect URI, and sandbox issuer. The sandbox prompts the user to select a synthetic patient and approve access. It redirects to `index.html` with the authorization response. `index.html` calls `FHIR.oauth2.ready()` to complete authorization and get the SMART client. The app then calls `client.patient.read()` and `client.request()`; the library attaches the resulting access token to FHIR requests.
+
+The app does not request Observation write access and does not create, update, or delete patient resources.
+
+## Requirement 4: Accurate and understandable information
+
+- Labels use familiar patient-facing wording, including **Pre-dialysis blood pressure**, **Post-dialysis blood pressure**, **Dry weight**, and **Hepatitis B surface antigen**.
+- Dialysis and lab dates are shown with their results when available. Blood pressure values include systolic and diastolic numbers with units.
+- Missing individual values display **Not recorded**. Empty lists say **None recorded**, meaning the sandbox returned no matching entries; this does not establish that the patient has none.
+- Medication rows with the same name and dosing instructions are shown once. Entries with different dosing instructions remain separate.
+- The app presents the data returned by the sandbox; it does not verify that the record is complete or clinically accurate.
+- Synthetic dialysis examples are visibly identified as demonstration data. Example values include 142/88 mmHg before treatment, 124/76 mmHg after treatment, dry weight 70 kg, and a non-reactive HBsAg result dated 10 days before launch. These examples are not clinical measurements.
+
+## Requirement 5: Responsible development
+
+- **Synthetic data only:** use the SMART Health IT sandbox, not real patient data.
+- **Read-only access:** FHIR scopes grant patient-scoped read access only.
+- **Secret protection:** the repository contains no password, access token, or client secret. The app is a public client. `fhirclient.js` manages the access token in the browser session; **Sign out** clears the session storage.
+- **Health-link handling:** the browser encrypts the IPS and uploads the encrypted file to the public [SHL demo API](https://api.vaxx.link). The link fragment contains the decryption key and is not sent in ordinary HTTP requests. The QR opens the [SMART Health Link viewer](https://viewer.tcpdev.org/).
+- **Limitations:** the sandbox may have incomplete records; synthetic examples are only for demonstration; the public demo link service is not intended for production. A real deployment should use controlled hosting and suitable retention settings.
+
+## Requirement 6 (optional): Patient-facing “Kill the Clipboard” feature
+
+The QR health link lets a dialysis patient share available treatment information while traveling or when a natural disaster closes their clinic. The linked IPS can include medication requests, dialysis dates, pre/post-treatment blood pressures, dry weight, hepatitis B surface antigen result/date, and other information returned for the selected patient.
+
+This can reduce the need to carry and repeatedly hand over a stack of papers or re-enter the same treatment details. The patient opens **Create health link**, then shares the generated QR code with the receiving care team.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Loads and displays the patient summary and creates the IPS health link. |
-| `launch.html` | Starts the patient standalone SMART launch. |
+| `index.html` | Reads and displays the patient summary and creates the IPS health link. |
+| `launch.html` | Starts patient standalone SMART sign-in. |
 | `launch/launch.html` | Optional patient-selection page for the synthetic sandbox. |
-| `health.html` | Confirms that GitHub Pages is serving the site. |
+| `health.html` | Confirms that GitHub Pages serves the site. |
 | `.nojekyll` | Tells GitHub Pages to serve the static files as-is. |
 
 ## GitHub Pages setup
