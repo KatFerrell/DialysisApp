@@ -11,7 +11,7 @@ The following six items describe the requested project scope. The current app is
 3. **Search results:** Show one row per matching patient with demographics, PID/MRN, and counts for conditions, allergies, medications, and immunizations.
 4. **Patient record review:** Let staff open a patient record and review demographics, conditions, allergies, medications, immunizations, and recent observations.
 5. **Export and share:** Export search results to CSV or a Power BI FHIR query, and let the user create an International Patient Summary for an individual record.
-6. **Reduce the clipboard burden:** Give dialysis patients a QR code they can share instead of carrying a stack of papers. The linked summary should make available dialysis orders or medication information, pre- and post-treatment blood pressures, and hepatitis B surface antigen dates easy to review.
+6. **Kill the clipboard:** Give dialysis patients one QR code to share instead of a stack of papers while traveling. The linked summary should make dialysis orders, pre- and post-treatment blood pressures, and hepatitis B surface antigen dates easy to review.
 
 ## Try the app
 
