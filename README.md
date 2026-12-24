@@ -1,6 +1,6 @@
 # SMART Dialysis Patient Summary
 
-A patient-facing SMART on FHIR app for dialysis patients. It helps a patient review and share recent treatment information while traveling or when a natural disaster closes their dialysis clinic. Its main feature creates an encrypted International Patient Summary (IPS) and a QR code that a care team can scan.
+A patient-facing SMART on FHIR app for dialysis patients. It helps a patient view and share recent treatment information while traveling or when a natural disaster closes their dialysis clinic. Its main feature creates an encrypted International Patient Summary (IPS) and a QR code that a care team can scan.
 
 The app runs as static HTML, CSS, and JavaScript on GitHub Pages and connects to the SMART Health IT R4 sandbox, which contains synthetic patients only.
 
